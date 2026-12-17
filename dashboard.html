@@ -1,0 +1,2407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusConnect — College Student Portal Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #090e1a;
+      --bg-sidebar: #0d1323;
+      --bg-card: #121a2d;
+      --bg-card-elevated: #172137;
+      --bg-input: #141d31;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(255, 255, 255, 0.16);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-blue: #3b82f6;
+      --accent-blue-dark: #2563eb;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-purple: #a855f7;
+      --accent-cyan: #22d3ee;
+      --accent-red: #ef4444;
+      --radius-card: 16px;
+      --radius-item: 12px;
+      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      --transition-fast: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(ellipse 65% 45% at 20% 0%, rgba(37, 99, 235, 0.12), transparent 70%),
+        radial-gradient(ellipse 50% 40% at 85% 15%, rgba(139, 92, 246, 0.09), transparent 70%),
+        radial-gradient(ellipse 60% 50% at 50% 100%, rgba(16, 185, 129, 0.06), transparent 70%);
+      color: var(--text-primary);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* App Shell */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 248px;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, #0e1526 0%, #0b101e 100%);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 14px 18px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 40;
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sidebar::-webkit-scrollbar {
+      width: 4px;
+    }
+    .sidebar::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 10px 22px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 16.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+
+    .brand-text span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      font-weight: 400;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .nav-item-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: 11px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #cbd5e1;
+      transition: background var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+      width: 100%;
+      text-align: left;
+    }
+
+    .nav-link-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .nav-link svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      opacity: 0.82;
+    }
+
+    .nav-link .chevron {
+      width: 15px;
+      height: 15px;
+      opacity: 0.65;
+      transition: transform 200ms ease;
+    }
+
+    .nav-link[aria-expanded="true"] .chevron {
+      transform: rotate(180deg);
+    }
+
+    .nav-link:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: #ffffff;
+    }
+
+    .nav-link.active {
+      background: linear-gradient(90deg, #2b6ef5 0%, #2258d8 100%);
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .nav-link.active svg {
+      opacity: 1;
+    }
+
+    .nav-submenu {
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      padding: 4px 0 4px 36px;
+    }
+
+    .nav-submenu.open {
+      display: flex;
+    }
+
+    .nav-sublink {
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      text-align: left;
+      transition: color var(--transition-fast), background var(--transition-fast);
+    }
+
+    .nav-sublink:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .nav-spacer {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    /* Main Workspace */
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(11, 17, 31, 0.72);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      max-width: 480px;
+    }
+
+    .menu-toggle {
+      display: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .search-box:focus-within {
+      border-color: rgba(59, 130, 246, 0.6);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14);
+    }
+
+    .search-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: 10px 42px 10px 15px;
+      font-size: 13.5px;
+      color: var(--text-primary);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-secondary);
+    }
+
+    .search-btn {
+      position: absolute;
+      right: 10px;
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      color: #cbd5e1;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+
+    .search-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      position: relative;
+    }
+
+    .notif-btn {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid transparent;
+      transition: background var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .notif-btn:hover {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: var(--border-subtle);
+    }
+
+    .notif-badge {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 0 2px #0d1323;
+    }
+
+    .profile-trigger {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 4px 8px 4px 4px;
+      border-radius: 12px;
+      transition: background var(--transition-fast);
+      text-align: left;
+    }
+
+    .profile-trigger:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid rgba(59, 130, 246, 0.55);
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      flex-shrink: 0;
+    }
+
+    .profile-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .profile-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #ffffff;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .profile-meta {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      line-height: 1.2;
+      margin-top: 2px;
+    }
+
+    /* Popover Panels */
+    .popover {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      width: 320px;
+      background: #131c31;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+      padding: 14px;
+      display: none;
+      z-index: 60;
+      animation: fadeSlideDown 160ms ease-out;
+    }
+
+    .popover.open {
+      display: block;
+    }
+
+    .popover-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .popover-action {
+      font-size: 11.5px;
+      color: #60a5fa;
+      font-weight: 500;
+    }
+
+    .popover-action:hover {
+      text-decoration: underline;
+    }
+
+    .notif-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .notif-item {
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 12.5px;
+    }
+
+    .notif-item.unread {
+      border-left: 3px solid #3b82f6;
+      background: rgba(59, 130, 246, 0.08);
+    }
+
+    .notif-item-title {
+      font-weight: 500;
+      color: #f8fafc;
+    }
+
+    .notif-item-time {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .profile-card-details {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+
+    .profile-detail-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .profile-detail-row:last-child {
+      border-bottom: none;
+    }
+
+    .profile-detail-label {
+      color: var(--text-secondary);
+    }
+
+    .profile-detail-val {
+      font-weight: 600;
+      color: #f8fafc;
+    }
+
+    /* Dashboard Content */
+    .dashboard-content {
+      padding: 24px 28px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Greeting Header */
+    .welcome-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .welcome-title {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .welcome-subtitle {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .date-pill {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .date-pill-icon {
+      color: #cbd5e1;
+      display: grid;
+      place-items: center;
+    }
+
+    .date-pill-text strong {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #f8fafc;
+      line-height: 1.2;
+    }
+
+    .date-pill-text span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Search Filter Banner */
+    .search-status {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 14px;
+      border-radius: 10px;
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.28);
+      font-size: 13px;
+      color: #bfdbfe;
+    }
+
+    .search-status.visible {
+      display: flex;
+    }
+
+    .search-clear-btn {
+      font-size: 12px;
+      font-weight: 600;
+      color: #ffffff;
+      background: rgba(59, 130, 246, 0.35);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    /* Row 1: KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .kpi-card {
+      position: relative;
+      border-radius: var(--radius-card);
+      border: 1px solid var(--border-subtle);
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-hover);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .kpi-attendance {
+      background:
+        radial-gradient(110% 130% at 8% 15%, rgba(16, 185, 129, 0.22), transparent 65%),
+        linear-gradient(180deg, #131e2e 0%, #0f1727 100%);
+    }
+
+    .kpi-cgpa {
+      background:
+        radial-gradient(110% 130% at 8% 15%, rgba(59, 130, 246, 0.24), transparent 65%),
+        linear-gradient(180deg, #131e33 0%, #0f1727 100%);
+    }
+
+    .kpi-assignments {
+      background:
+        radial-gradient(110% 130% at 8% 15%, rgba(245, 158, 11, 0.2), transparent 65%),
+        linear-gradient(180deg, #1a1d2a 0%, #111725 100%);
+    }
+
+    .kpi-exams {
+      background:
+        radial-gradient(110% 130% at 8% 15%, rgba(139, 92, 246, 0.24), transparent 65%),
+        linear-gradient(180deg, #171a31 0%, #101627 100%);
+    }
+
+    .kpi-icon-wrap {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .kpi-attendance .kpi-icon-wrap {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      color: #34d399;
+    }
+
+    .kpi-cgpa .kpi-icon-wrap {
+      background: rgba(59, 130, 246, 0.16);
+      border: 1px solid rgba(96, 165, 250, 0.28);
+      color: #60a5fa;
+    }
+
+    .kpi-assignments .kpi-icon-wrap {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      color: #fbbf24;
+    }
+
+    .kpi-exams .kpi-icon-wrap {
+      background: rgba(168, 85, 247, 0.18);
+      border: 1px solid rgba(192, 132, 252, 0.3);
+      color: #c084fc;
+    }
+
+    .kpi-body {
+      min-width: 0;
+    }
+
+    .kpi-label {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+
+    .kpi-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+
+    .kpi-arrow-up {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .kpi-attendance .kpi-arrow-up {
+      color: #34d399;
+    }
+
+    .kpi-cgpa .kpi-arrow-up {
+      color: #38bdf8;
+    }
+
+    .kpi-inline-tag {
+      font-size: 13px;
+      font-weight: 500;
+      color: #cbd5e1;
+    }
+
+    .kpi-subtext {
+      font-size: 12px;
+      margin-top: 5px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-attendance .kpi-subtext {
+      color: #34d399;
+    }
+
+    .kpi-cgpa .kpi-subtext {
+      color: #60a5fa;
+    }
+
+    .kpi-exams .kpi-subtext {
+      color: #cbd5e1;
+      font-weight: 400;
+    }
+
+    /* Generic Section Card */
+    .panel-card {
+      background: linear-gradient(180deg, rgba(22, 32, 54, 0.88) 0%, rgba(16, 24, 42, 0.94) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .panel-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .panel-title-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .panel-title {
+      font-size: 16.5px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: #ffffff;
+    }
+
+    .panel-link {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #60a5fa;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: color var(--transition-fast), transform var(--transition-fast);
+      white-space: nowrap;
+    }
+
+    .panel-link:hover {
+      color: #93c5fd;
+      transform: translateX(2px);
+    }
+
+    /* Row 2: Timetable & Announcements */
+    .middle-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+    }
+
+    .stack-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .timetable-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 13px 16px 13px 20px;
+      border-radius: var(--radius-item);
+      background: rgba(255, 255, 255, 0.032);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+      transition: background var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .timetable-row:hover {
+      background: rgba(255, 255, 255, 0.055);
+      border-color: rgba(255, 255, 255, 0.13);
+      transform: translateY(-1px);
+    }
+
+    .timetable-row::before {
+      content: "";
+      position: absolute;
+      left: 7px;
+      top: 10px;
+      bottom: 10px;
+      width: 4px;
+      border-radius: 4px;
+    }
+
+    .timetable-row.bar-blue::before {
+      background: linear-gradient(180deg, #60a5fa, #2563eb);
+      box-shadow: 0 0 10px rgba(59, 130, 246, 0.55);
+    }
+
+    .timetable-row.bar-purple::before {
+      background: linear-gradient(180deg, #c084fc, #7e22ce);
+      box-shadow: 0 0 10px rgba(168, 85, 247, 0.55);
+    }
+
+    .timetable-row.bar-teal::before {
+      background: linear-gradient(180deg, #2dd4bf, #0d9488);
+      box-shadow: 0 0 10px rgba(20, 184, 166, 0.55);
+    }
+
+    .timetable-subject {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #f8fafc;
+      line-height: 1.25;
+    }
+
+    .timetable-time {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .room-pill {
+      padding: 6px 12px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #e2e8f0;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Announcements */
+    .announcement-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 13px 15px;
+      border-radius: var(--radius-item);
+      background: rgba(255, 255, 255, 0.032);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      transition: background var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+      cursor: pointer;
+    }
+
+    .announcement-row:hover {
+      background: rgba(255, 255, 255, 0.055);
+      border-color: rgba(255, 255, 255, 0.13);
+      transform: translateY(-1px);
+    }
+
+    .announcement-left {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+    }
+
+    .announcement-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .announcement-icon.purple {
+      background: rgba(168, 85, 247, 0.16);
+      border: 1px solid rgba(192, 132, 252, 0.24);
+      color: #c084fc;
+    }
+
+    .announcement-icon.blue {
+      background: rgba(59, 130, 246, 0.16);
+      border: 1px solid rgba(96, 165, 250, 0.24);
+      color: #60a5fa;
+    }
+
+    .announcement-icon.slate {
+      background: rgba(14, 165, 233, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      color: #7dd3fc;
+    }
+
+    .announcement-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: #f8fafc;
+      line-height: 1.3;
+    }
+
+    .announcement-date {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .badge-new {
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f43f5e, #dc2626);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 600;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.32);
+    }
+
+    /* Row 3: Academic Progress & Quick Actions */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 18px;
+    }
+
+    .chart-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: -8px;
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+
+    .chart-container {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      display: flex;
+      align-items: center;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      max-height: 196px;
+      display: block;
+      overflow: visible;
+    }
+
+    .chart-node {
+      cursor: pointer;
+      transition: r 150ms ease;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: #0f172a;
+      border: 1px solid rgba(168, 85, 247, 0.5);
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 12px;
+      color: #f8fafc;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translate(-50%, -115%);
+      transition: opacity 140ms ease;
+      white-space: nowrap;
+      z-index: 10;
+    }
+
+    .chart-tooltip.visible {
+      opacity: 1;
+    }
+
+    .chart-tooltip strong {
+      display: block;
+      color: #c084fc;
+      font-size: 11px;
+      margin-bottom: 2px;
+    }
+
+    /* Quick Actions */
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 13px;
+      flex: 1;
+      align-content: center;
+    }
+
+    .action-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 13px;
+      min-height: 126px;
+      padding: 20px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.036);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      text-align: center;
+      transition: transform var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .action-tile:hover {
+      transform: translateY(-3px);
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .action-tile:active {
+      transform: translateY(-1px);
+    }
+
+    .action-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+    }
+
+    .action-icon.blue {
+      color: #60a5fa;
+      background: rgba(59, 130, 246, 0.12);
+    }
+
+    .action-icon.indigo {
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .action-icon.cyan {
+      color: #2dd4bf;
+      background: rgba(20, 184, 166, 0.12);
+    }
+
+    .action-icon.emerald {
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .action-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: #e2e8f0;
+      line-height: 1.3;
+    }
+
+    /* Empty state / filtering */
+    .empty-filter-msg {
+      display: none;
+      padding: 22px 14px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-secondary);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px dashed rgba(255, 255, 255, 0.1);
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    /* Modal Dialog */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 8, 16, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 80;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 150ms ease;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 500px;
+      background: #131c31;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.6);
+      padding: 22px 24px;
+      animation: scaleIn 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h3 {
+      font-size: 17px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+
+    .modal-body {
+      font-size: 13.5px;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .form-control {
+      background: #0d1424;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      color: #f8fafc;
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: #3b82f6;
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, #3b82f6, #2563eb);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 13.5px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      transition: opacity var(--transition-fast);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    .modal-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .modal-table th,
+    .modal-table td {
+      padding: 9px 10px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .modal-table th {
+      color: var(--text-secondary);
+      font-weight: 500;
+      font-size: 12px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #16213a;
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      color: #f8fafc;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      transform: translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 200ms ease, opacity 200ms ease;
+      z-index: 90;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Mobile Sidebar Overlay */
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 8, 16, 0.65);
+      z-index: 35;
+    }
+
+    .sidebar-backdrop.open {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1180px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .middle-grid,
+      .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .menu-toggle {
+        display: inline-flex;
+      }
+      .topbar {
+        padding: 14px 18px;
+      }
+      .dashboard-content {
+        padding: 18px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .actions-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .profile-info {
+        display: none;
+      }
+      .welcome-title {
+        font-size: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Main Navigation">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>CampusConnect</h1>
+          <span>College Student Portal</span>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-link active" data-nav="Dashboard" type="button">
+          <span class="nav-link-left">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M11.47 3.84a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 0 1.06-1.06l-8.689-8.69a2.25 2.25 0 0 0-3.182 0l-8.69 8.69a.75.75 0 0 0 1.061 1.06l8.69-8.69Z"/>
+              <path d="m12 5.432 8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 0 1-.75-.75v-4.5a.75.75 0 0 0-.75-.75h-3a.75.75 0 0 0-.75.75V21a.75.75 0 0 1-.75.75H5.625a1.875 1.875 0 0 1-1.875-1.875v-6.198a2.29 2.29 0 0 0 .091-.086L12 5.43Z"/>
+            </svg>
+            <span>Dashboard</span>
+          </span>
+        </button>
+
+        <button class="nav-link" data-nav="My Profile" type="button">
+          <span class="nav-link-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+            <span>My Profile</span>
+          </span>
+        </button>
+
+        <div class="nav-item-group">
+          <button class="nav-link" data-nav-toggle="academicsSub" aria-expanded="false" type="button">
+            <span class="nav-link-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+              </svg>
+              <span>Academics</span>
+            </span>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m6 9 6 6 6-6"/>
+            </svg>
+          </button>
+          <div class="nav-submenu" id="academicsSub">
+            <button class="nav-sublink" data-nav="Course Registration" type="button">Course Registration</button>
+            <button class="nav-sublink" data-nav="Semester Syllabus" type="button">Semester Syllabus</button>
+            <button class="nav-sublink" data-nav="Grade Sheet" type="button">Grade Sheet</button>
+          </div>
+        </div>
+
+        <button class="nav-link" data-nav="Attendance" type="button">
+          <span class="nav-link-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 2v4M16 2v4"/>
+              <rect width="18" height="18" x="3" y="4" rx="2"/>
+              <path d="M3 10h18M9 16l2 2 4-4"/>
+            </svg>
+            <span>Attendance</span>
+          </span>
+        </button>
+
+        <button class="nav-link" data-nav="Timetable" type="button">
+          <span class="nav-link-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 2v4M16 2v4"/>
+              <rect width="18" height="18" x="3" y="4" rx="2"/>
+              <path d="M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/>
+            </svg>
+            <span>Timetable</span>
+          </span>
+        </button>
+
+        <button class="nav-link" data-nav="Assignments" type="button">
+          <span class="nav-link-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="14" height="18" x="5" y="3" rx="2"/>
+              <path d="M9 7h6M9 11h6M9 15h4"/>
+            </svg>
+            <span>Assignments</span>
+          </span>
+        </button>
+
+        <button class="nav-link" data-nav="Examinations" type="button">
+          <span class="nav-link-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <path d="M9 13h6M9 17h3"/>
+            </svg>
+            <span>Examinations</span>
+          </span>
+        </button>
+
+        <button class="nav-link" data-nav="Learning Resources" type="button">
+          <span class="nav-link-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+              <path d="M8 7h8M8 11h6"/>
+            </svg>
+            <span>Learning Resources</span>
+          </span>
+        </button>
+
+        <button class="nav-link" data-nav="Campus Activities" type="button">
+          <span class="nav-link-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/>
+              <path d="M9 9v.01M9 12v.01M9 15v.01M9 18v.01"/>
+            </svg>
+            <span>Campus Activities</span>
+          </span>
+        </button>
+
+        <div class="nav-item-group">
+          <button class="nav-link" data-nav-toggle="servicesSub" aria-expanded="false" type="button">
+            <span class="nav-link-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+                <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+              </svg>
+              <span>Student Services</span>
+            </span>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m6 9 6 6 6-6"/>
+            </svg>
+          </button>
+          <div class="nav-submenu" id="servicesSub">
+            <button class="nav-sublink" data-nav="Bonafide Certificate" type="button">Bonafide Certificate</button>
+            <button class="nav-sublink" data-nav="Leave Requests" type="button">Leave Requests</button>
+            <button class="nav-sublink" data-nav="Helpdesk" type="button">Helpdesk</button>
+          </div>
+        </div>
+
+        <div class="nav-spacer">
+          <button class="nav-link" data-nav="Settings" type="button">
+            <span class="nav-link-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+              </svg>
+              <span>Settings</span>
+            </span>
+          </button>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Dashboard Container -->
+    <div class="main-area">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+          </button>
+          <div class="search-box">
+            <input
+              type="search"
+              id="dashboardSearch"
+              class="search-input"
+              placeholder="Search for subjects, resources, notices..."
+              aria-label="Search for subjects, resources, notices"
+            />
+            <button class="search-btn" id="searchBtn" type="button" aria-label="Search">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/>
+                <path d="m21 21-4.3-4.3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button class="notif-btn" id="notifTrigger" type="button" aria-label="Notifications" aria-expanded="false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
+              <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+            </svg>
+            <span class="notif-badge" id="notifCount">6</span>
+          </button>
+
+          <button class="profile-trigger" id="profileTrigger" type="button" aria-expanded="false">
+            <div class="avatar" aria-hidden="true">
+              <svg viewBox="0 0 40 40" width="38" height="38">
+                <defs>
+                  <linearGradient id="avatarBg" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#334155"/>
+                    <stop offset="100%" stop-color="#1e293b"/>
+                  </linearGradient>
+                </defs>
+                <rect width="40" height="40" fill="url(#avatarBg)"/>
+                <!-- Shoulders / Blue Collar Shirt -->
+                <path d="M7 40c1-7 6-11 13-11s12 4 13 11H7Z" fill="#2563eb"/>
+                <path d="M15 29l5 5 5-5" fill="#93c5fd" opacity="0.85"/>
+                <!-- Neck & Head -->
+                <rect x="17" y="22" width="6" height="7" rx="2" fill="#e5b89b"/>
+                <circle cx="20" cy="17" r="7.2" fill="#f1c7aa"/>
+                <!-- Hair -->
+                <path d="M12.8 16c0-4.8 3.2-8.2 7.4-8.2 4.1 0 7.1 3.1 7.1 7.8 0 .8-.2 1.5-.4 2.1-.6-2.5-2.5-4.3-6.7-4.3-4.3 0-6.2 1.6-7.1 4.2-.2-.5-.3-1-.3-1.6Z" fill="#1e293b"/>
+                <!-- Facial features -->
+                <circle cx="17.6" cy="17" r="0.9" fill="#1e293b"/>
+                <circle cx="22.4" cy="17" r="0.9" fill="#1e293b"/>
+                <path d="M18.2 20.3c1.1.9 2.5.9 3.6 0" stroke="#a16247" stroke-width="1.1" stroke-linecap="round" fill="none"/>
+              </svg>
+            </div>
+            <div class="profile-info">
+              <span class="profile-name">Brightlin Benny .M</span>
+              <span class="profile-meta">RPT | II Year</span>
+            </div>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m6 9 6 6 6-6"/>
+            </svg>
+          </button>
+
+          <!-- Notifications Popover -->
+          <div class="popover" id="notifPopover" role="dialog" aria-label="Notifications">
+            <div class="popover-header">
+              <span>Notifications</span>
+              <button class="popover-action" id="markReadBtn" type="button">Mark all read</button>
+            </div>
+            <div class="notif-list">
+              <div class="notif-item unread">
+                <div class="notif-item-title">End Sem Exam Timetable Published</div>
+                <div class="notif-item-time">12 Dec 2026 • Exam Cell</div>
+              </div>
+              <div class="notif-item unread">
+                <div class="notif-item-title">Fluid Mechanics Assignment 04 due soon</div>
+                <div class="notif-item-time">Today • Submission Reminder</div>
+              </div>
+              <div class="notif-item unread">
+                <div class="notif-item-title">CAD Lab End Sem Schedule updated</div>
+                <div class="notif-item-time">11 Dec 2026 • RPT Department</div>
+              </div>
+              <div class="notif-item">
+                <div class="notif-item-title">Department Symposium – Enroll Now</div>
+                <div class="notif-item-time">10 Dec 2026 • Student Council</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Profile Popover -->
+          <div class="popover" id="profilePopover" role="dialog" aria-label="Student Details">
+            <div class="popover-header">
+              <span>Student Summary</span>
+              <span style="font-size:11px; color:#34d399;">Active</span>
+            </div>
+            <div class="profile-card-details">
+              <div class="profile-detail-row">
+                <span class="profile-detail-label">Name</span>
+                <span class="profile-detail-val">Brightlin Benny .M</span>
+              </div>
+              <div class="profile-detail-row">
+                <span class="profile-detail-label">Department</span>
+                <span class="profile-detail-val">RPT</span>
+              </div>
+              <div class="profile-detail-row">
+                <span class="profile-detail-label">Academic Year</span>
+                <span class="profile-detail-val">II Year • Semester IV</span>
+              </div>
+              <div class="profile-detail-row">
+                <span class="profile-detail-label">Current CGPA</span>
+                <span class="profile-detail-val">9.04</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Dashboard Content -->
+      <main class="dashboard-content">
+        <!-- Greeting & Date Header -->
+        <section class="welcome-row">
+          <div>
+            <h2 class="welcome-title">Welcome Back, Brightlin! <span aria-hidden="true">👋</span></h2>
+            <p class="welcome-subtitle">Here's your academic overview for Semester IV</p>
+          </div>
+          <div class="date-pill" aria-label="Current Date and Semester">
+            <div class="date-pill-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 2v4M16 2v4"/>
+                <rect width="18" height="18" x="3" y="4" rx="2"/>
+                <path d="M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>
+              </svg>
+            </div>
+            <div class="date-pill-text">
+              <strong>Tue, 15 Dec 2026</strong>
+              <span>Even Semester</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Search Status Banner -->
+        <div class="search-status" id="searchStatus">
+          <span id="searchStatusText"></span>
+          <button class="search-clear-btn" id="clearSearchBtn" type="button">Clear</button>
+        </div>
+
+        <!-- Row 1: KPI Summary Cards -->
+        <section class="kpi-grid" aria-label="Academic Summary Metrics">
+          <!-- Attendance -->
+          <article class="kpi-card kpi-attendance">
+            <div class="kpi-icon-wrap" aria-hidden="true">
+              <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 2v4M16 2v4"/>
+                <rect width="18" height="18" x="3" y="4" rx="2"/>
+                <path d="M3 10h18M9 15l2 2 4-4"/>
+              </svg>
+            </div>
+            <div class="kpi-body">
+              <div class="kpi-label">Attendance</div>
+              <div class="kpi-value-row">
+                <span class="kpi-value">92%</span>
+                <span class="kpi-arrow-up" aria-label="increased">↑</span>
+              </div>
+              <div class="kpi-subtext">↑ +2% from last month</div>
+            </div>
+          </article>
+
+          <!-- CGPA -->
+          <article class="kpi-card kpi-cgpa">
+            <div class="kpi-icon-wrap" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+              </svg>
+            </div>
+            <div class="kpi-body">
+              <div class="kpi-label">CGPA</div>
+              <div class="kpi-value-row">
+                <span class="kpi-value">9.04</span>
+                <span class="kpi-arrow-up" aria-label="increased">↑</span>
+              </div>
+              <div class="kpi-subtext">↑ +0.02</div>
+            </div>
+          </article>
+
+          <!-- Assignments -->
+          <article class="kpi-card kpi-assignments">
+            <div class="kpi-icon-wrap" aria-hidden="true">
+              <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="14" height="18" x="5" y="4" rx="2"/>
+                <path d="M9 2h6v4H9z"/>
+                <path d="M9 11h6M9 15h4"/>
+              </svg>
+            </div>
+            <div class="kpi-body">
+              <div class="kpi-label">Assignments</div>
+              <div class="kpi-value-row">
+                <span class="kpi-value">04</span>
+                <span class="kpi-inline-tag">Pending</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Upcoming Exams -->
+          <article class="kpi-card kpi-exams">
+            <div class="kpi-icon-wrap" aria-hidden="true">
+              <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 2v4M16 2v4"/>
+                <rect width="18" height="18" x="3" y="4" rx="2"/>
+                <path d="M3 10h18M8 14h2M14 14h2M8 18h2M14 18h2"/>
+              </svg>
+            </div>
+            <div class="kpi-body">
+              <div class="kpi-label">Upcoming Exams</div>
+              <div class="kpi-value-row">
+                <span class="kpi-value">02</span>
+              </div>
+              <div class="kpi-subtext">Next: Fluid Mechanics</div>
+            </div>
+          </article>
+        </section>
+
+        <!-- Row 2: Today's Timetable & Recent Announcements -->
+        <section class="middle-grid">
+          <!-- Today's Timetable -->
+          <article class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <div class="panel-title-icon" style="background: rgba(99, 102, 241, 0.16); color: #818cf8;" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M8 2v4M16 2v4"/>
+                    <rect width="18" height="18" x="3" y="4" rx="2"/>
+                    <path d="M3 10h18"/>
+                  </svg>
+                </div>
+                <h3 class="panel-title">Today's Timetable</h3>
+              </div>
+              <button class="panel-link" id="viewFullTimetableBtn" type="button">
+                View Full Timetable <span aria-hidden="true">→</span>
+              </button>
+            </div>
+
+            <div class="stack-list" id="timetableList">
+              <div class="timetable-row bar-blue searchable-item" data-search="fluid mechanics rpt-204 08:30 am">
+                <div>
+                  <div class="timetable-subject">Fluid Mechanics</div>
+                  <div class="timetable-time">08:30 AM – 09:30 AM</div>
+                </div>
+                <span class="room-pill">RPT-204</span>
+              </div>
+
+              <div class="timetable-row bar-purple searchable-item" data-search="polymer science rpt-204 09:30 am">
+                <div>
+                  <div class="timetable-subject">Polymer Science</div>
+                  <div class="timetable-time">09:30 AM – 10:30 AM</div>
+                </div>
+                <span class="room-pill">RPT-204</span>
+              </div>
+
+              <div class="timetable-row bar-teal searchable-item" data-search="material testing lab rpt lab 1 01:30 pm">
+                <div>
+                  <div class="timetable-subject">Material Testing Lab</div>
+                  <div class="timetable-time">01:30 PM – 04:30 PM</div>
+                </div>
+                <span class="room-pill">RPT Lab – 1</span>
+              </div>
+            </div>
+            <div class="empty-filter-msg" id="timetableEmpty">No classes match your search.</div>
+          </article>
+
+          <!-- Recent Announcements -->
+          <article class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <div class="panel-title-icon" style="background: rgba(168, 85, 247, 0.16); color: #c084fc;" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m3 11 18-5v12L3 14v-3z"/>
+                    <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>
+                  </svg>
+                </div>
+                <h3 class="panel-title">Recent Announcements</h3>
+              </div>
+              <button class="panel-link" id="viewAllNoticesBtn" type="button">
+                View All <span aria-hidden="true">→</span>
+              </button>
+            </div>
+
+            <div class="stack-list" id="announcementsList">
+              <div class="announcement-row searchable-item" data-notice-id="exam-timetable" data-search="end sem exam timetable published 12 dec 2026 new">
+                <div class="announcement-left">
+                  <div class="announcement-icon purple" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <rect width="16" height="18" x="4" y="3" rx="2"/>
+                      <path d="M8 7h8M8 11h8M8 15h5"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="announcement-title">End Sem Exam Timetable Published</div>
+                    <div class="announcement-date">12 Dec 2026</div>
+                  </div>
+                </div>
+                <span class="badge-new">New</span>
+              </div>
+
+              <div class="announcement-row searchable-item" data-notice-id="cad-lab" data-search="cad lab end sem schedule 11 dec 2026">
+                <div class="announcement-left">
+                  <div class="announcement-icon blue" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+                      <polyline points="14 2 14 8 20 8"/>
+                      <path d="M8 13h8M8 17h5"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="announcement-title">CAD Lab End Sem Schedule</div>
+                    <div class="announcement-date">11 Dec 2026</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="announcement-row searchable-item" data-notice-id="symposium" data-search="department symposium enroll now 10 dec 2026">
+                <div class="announcement-left">
+                  <div class="announcement-icon slate" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <rect width="14" height="18" x="5" y="3" rx="2"/>
+                      <path d="M9 7h6M9 11h6M9 15h4"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="announcement-title">Department Symposium – Enroll Now</div>
+                    <div class="announcement-date">10 Dec 2026</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="empty-filter-msg" id="announcementsEmpty">No announcements match your search.</div>
+          </article>
+        </section>
+
+        <!-- Row 3: Academic Progress & Quick Actions -->
+        <section class="bottom-grid">
+          <!-- Academic Progress -->
+          <article class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <div class="panel-title-icon" style="background: rgba(139, 92, 246, 0.18); color: #a78bfa;" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                    <rect x="4" y="12" width="3.5" height="8" rx="1"/>
+                    <rect x="10.25" y="7" width="3.5" height="13" rx="1"/>
+                    <rect x="16.5" y="3" width="3.5" height="17" rx="1"/>
+                  </svg>
+                </div>
+                <h3 class="panel-title">Academic Progress</h3>
+              </div>
+            </div>
+            <div class="chart-subtitle">CGPA Trend</div>
+
+            <div class="chart-container" id="chartContainer">
+              <div class="chart-tooltip" id="chartTooltip"></div>
+              <svg class="chart-svg" viewBox="0 0 440 175" preserveAspectRatio="xMidYMid meet" role="img" aria-label="CGPA Trend Chart from Semester 1 to Semester 4">
+                <defs>
+                  <linearGradient id="cgpaLineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#818cf8"/>
+                    <stop offset="60%" stop-color="#a855f7"/>
+                    <stop offset="100%" stop-color="#c084fc"/>
+                  </linearGradient>
+                  <linearGradient id="cgpaAreaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.34"/>
+                    <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.0"/>
+                  </linearGradient>
+                  <filter id="glowLine" x="-20%" y="-20%" width="140%" height="140%">
+                    <feGaussianBlur stdDeviation="3.5" result="blur"/>
+                    <feMerge>
+                      <feMergeNode in="blur"/>
+                      <feMergeNode in="SourceGraphic"/>
+                    </feMerge>
+                  </filter>
+                </defs>
+
+                <!-- Horizontal Grid Lines & Y-Axis Labels -->
+                <g stroke="rgba(255,255,255,0.08)" stroke-width="1">
+                  <line x1="48" y1="18" x2="416" y2="18"/>
+                  <line x1="48" y1="48" x2="416" y2="48"/>
+                  <line x1="48" y1="78" x2="416" y2="78"/>
+                  <line x1="48" y1="108" x2="416" y2="108"/>
+                  <line x1="48" y1="138" x2="416" y2="138"/>
+                </g>
+
+                <g fill="#94a3b8" font-size="11.5" font-family="Inter, sans-serif" text-anchor="end">
+                  <text x="38" y="22">10.0</text>
+                  <text x="38" y="52">9.5</text>
+                  <text x="38" y="82">9.0</text>
+                  <text x="38" y="112">8.5</text>
+                  <text x="38" y="142">8.0</text>
+                </g>
+
+                <!-- X-Axis Labels -->
+                <g fill="#e2e8f0" font-size="12" font-weight="600" font-family="Inter, sans-serif" text-anchor="middle">
+                  <text x="84" y="164">S1</text>
+                  <text x="182" y="164">S2</text>
+                  <text x="280" y="164">S3</text>
+                  <text x="378" y="164">S4</text>
+                </g>
+
+                <!-- Area Fill -->
+                <!-- Values mapped: y = 138 - ((val - 8.0) / 2.0) * 120 -->
+                <!-- S1=8.62 -> y=100.8 | S2=9.12 -> y=70.8 | S3=9.34 -> y=57.6 | S4=9.64 -> y=39.6 -->
+                <path
+                  d="M 84 100.8 L 182 70.8 L 280 57.6 L 378 39.6 L 378 138 L 84 138 Z"
+                  fill="url(#cgpaAreaGrad)"
+                />
+
+                <!-- Trend Line -->
+                <path
+                  d="M 84 100.8 L 182 70.8 L 280 57.6 L 378 39.6"
+                  fill="none"
+                  stroke="url(#cgpaLineGrad)"
+                  stroke-width="3.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  filter="url(#glowLine)"
+                />
+
+                <!-- Data Points -->
+                <g>
+                  <circle class="chart-node" cx="84" cy="100.8" r="5" fill="#f8fafc" stroke="#8b5cf6" stroke-width="3" data-sem="Semester I (S1)" data-gpa="8.62" />
+                  <circle class="chart-node" cx="182" cy="70.8" r="5" fill="#f8fafc" stroke="#9333ea" stroke-width="3" data-sem="Semester II (S2)" data-gpa="9.12" />
+                  <circle class="chart-node" cx="280" cy="57.6" r="5" fill="#f8fafc" stroke="#a855f7" stroke-width="3" data-sem="Semester III (S3)" data-gpa="9.34" />
+                  <circle class="chart-node" cx="378" cy="39.6" r="5.5" fill="#f8fafc" stroke="#c084fc" stroke-width="3.2" data-sem="Semester IV (S4)" data-gpa="9.64" />
+                </g>
+              </svg>
+            </div>
+          </article>
+
+          <!-- Quick Actions -->
+          <article class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <div class="panel-title-icon" style="background: rgba(168, 85, 247, 0.16); color: #c084fc;" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M13 2 4.5 13.5H11L10 22l9.5-11.5H13L13 2Z"/>
+                  </svg>
+                </div>
+                <h3 class="panel-title">Quick Actions</h3>
+              </div>
+            </div>
+
+            <div class="actions-grid" id="quickActionsGrid">
+              <button class="action-tile searchable-item" data-action="leave" data-search="apply leave quick action" type="button">
+                <div class="action-icon blue" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <path d="M8 13h5M8 17h3M15.5 16.5l3-3 1.5 1.5-3 3H15.5v-1.5Z"/>
+                  </svg>
+                </div>
+                <span class="action-label">Apply Leave</span>
+              </button>
+
+              <button class="action-tile searchable-item" data-action="bonafide" data-search="request bonafide certificate quick action" type="button">
+                <div class="action-icon indigo" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="18" height="14" x="3" y="5" rx="2"/>
+                    <circle cx="9" cy="12" r="2"/>
+                    <path d="M14 10h4M14 14h4"/>
+                  </svg>
+                </div>
+                <span class="action-label">Request<br/>Bonafide</span>
+              </button>
+
+              <button class="action-tile searchable-item" data-action="results" data-search="download results marksheet quick action" type="button">
+                <div class="action-icon cyan" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="7 10 12 15 17 10"/>
+                    <line x1="12" x2="12" y1="15" y2="3"/>
+                  </svg>
+                </div>
+                <span class="action-label">Download<br/>Results</span>
+              </button>
+
+              <button class="action-tile searchable-item" data-action="notes" data-search="access notes learning resources quick action" type="button">
+                <div class="action-icon emerald" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                  </svg>
+                </div>
+                <span class="action-label">Access<br/>Notes</span>
+              </button>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Dashboard Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modalTitle">Modal Title</h3>
+        <button class="modal-close" id="modalClose" type="button" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 6 9 17l-5-5"/>
+    </svg>
+    <span id="toastMessage">Done</span>
+  </div>
+
+  <script>
+    (function () {
+      const sidebar = document.getElementById('sidebar');
+      const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+      const menuToggle = document.getElementById('menuToggle');
+
+      const notifTrigger = document.getElementById('notifTrigger');
+      const notifPopover = document.getElementById('notifPopover');
+      const notifCount = document.getElementById('notifCount');
+      const markReadBtn = document.getElementById('markReadBtn');
+
+      const profileTrigger = document.getElementById('profileTrigger');
+      const profilePopover = document.getElementById('profilePopover');
+
+      const searchInput = document.getElementById('dashboardSearch');
+      const searchBtn = document.getElementById('searchBtn');
+      const searchStatus = document.getElementById('searchStatus');
+      const searchStatusText = document.getElementById('searchStatusText');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+
+      const modalBackdrop = document.getElementById('modalBackdrop');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalBody = document.getElementById('modalBody');
+      const modalClose = document.getElementById('modalClose');
+
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toastMessage');
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastMessage.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+      }
+
+      /* Mobile Sidebar Drawer */
+      function toggleSidebar(open) {
+        sidebar.classList.toggle('open', open);
+        sidebarBackdrop.classList.toggle('open', open);
+      }
+
+      menuToggle.addEventListener('click', () => toggleSidebar(true));
+      sidebarBackdrop.addEventListener('click', () => toggleSidebar(false));
+
+      /* Sidebar Submenu Accordions & Links */
+      document.querySelectorAll('[data-nav-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.getAttribute('data-nav-toggle'));
+          const expanded = btn.getAttribute('aria-expanded') === 'true';
+          btn.setAttribute('aria-expanded', String(!expanded));
+          if (target) target.classList.toggle('open', !expanded);
+        });
+      });
+
+      document.querySelectorAll('[data-nav]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const name = btn.getAttribute('data-nav');
+          if (name === 'Dashboard') {
+            toggleSidebar(false);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+          }
+          toggleSidebar(false);
+          showToast(`Dashboard-only preview active (${name} view not included)`);
+        });
+      });
+
+      /* Popovers (Notifications & Profile) */
+      function closePopovers() {
+        notifPopover.classList.remove('open');
+        profilePopover.classList.remove('open');
+        notifTrigger.setAttribute('aria-expanded', 'false');
+        profileTrigger.setAttribute('aria-expanded', 'false');
+      }
+
+      notifTrigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = notifPopover.classList.contains('open');
+        closePopovers();
+        if (!isOpen) {
+          notifPopover.classList.add('open');
+          notifTrigger.setAttribute('aria-expanded', 'true');
+        }
+      });
+
+      profileTrigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = profilePopover.classList.contains('open');
+        closePopovers();
+        if (!isOpen) {
+          profilePopover.classList.add('open');
+          profileTrigger.setAttribute('aria-expanded', 'true');
+        }
+      });
+
+      markReadBtn.addEventListener('click', () => {
+        document.querySelectorAll('.notif-item.unread').forEach((el) => el.classList.remove('unread'));
+        notifCount.textContent = '0';
+        notifCount.style.display = 'none';
+        showToast('All notifications marked as read');
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.topbar-right')) closePopovers();
+      });
+
+      /* Live Dashboard Search */
+      function runDashboardSearch() {
+        const query = searchInput.value.trim().toLowerCase();
+        const timetableItems = document.querySelectorAll('#timetableList .searchable-item');
+        const noticeItems = document.querySelectorAll('#announcementsList .searchable-item');
+        const actionItems = document.querySelectorAll('#quickActionsGrid .searchable-item');
+
+        let timetableVisible = 0;
+        timetableItems.forEach((item) => {
+          const match = !query || item.dataset.search.includes(query);
+          item.classList.toggle('is-hidden', !match);
+          if (match) timetableVisible++;
+        });
+        document.getElementById('timetableEmpty').style.display = timetableVisible === 0 ? 'block' : 'none';
+
+        let noticesVisible = 0;
+        noticeItems.forEach((item) => {
+          const match = !query || item.dataset.search.includes(query);
+          item.classList.toggle('is-hidden', !match);
+          if (match) noticesVisible++;
+        });
+        document.getElementById('announcementsEmpty').style.display = noticesVisible === 0 ? 'block' : 'none';
+
+        actionItems.forEach((item) => {
+          const match = !query || item.dataset.search.includes(query);
+          item.style.opacity = match ? '1' : '0.35';
+        });
+
+        if (query) {
+          const total = timetableVisible + noticesVisible;
+          searchStatusText.textContent = `Showing ${total} matching dashboard item${total === 1 ? '' : 's'} for "${searchInput.value.trim()}"`;
+          searchStatus.classList.add('visible');
+        } else {
+          searchStatus.classList.remove('visible');
+        }
+      }
+
+      searchInput.addEventListener('input', runDashboardSearch);
+      searchBtn.addEventListener('click', () => {
+        searchInput.focus();
+        runDashboardSearch();
+      });
+      clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        runDashboardSearch();
+      });
+
+      /* Academic Progress Chart Hover Tooltips */
+      const chartContainer = document.getElementById('chartContainer');
+      const chartTooltip = document.getElementById('chartTooltip');
+
+      document.querySelectorAll('.chart-node').forEach((node) => {
+        node.addEventListener('mouseenter', () => {
+          const sem = node.getAttribute('data-sem');
+          const gpa = node.getAttribute('data-gpa');
+          const rect = node.getBoundingClientRect();
+          const containerRect = chartContainer.getBoundingClientRect();
+
+          chartTooltip.innerHTML = `<strong>${sem}</strong>GPA: ${gpa} / 10.0`;
+          chartTooltip.style.left = `${rect.left - containerRect.left + rect.width / 2}px`;
+          chartTooltip.style.top = `${rect.top - containerRect.top}px`;
+          chartTooltip.classList.add('visible');
+          node.setAttribute('r', '7');
+        });
+
+        node.addEventListener('mouseleave', () => {
+          chartTooltip.classList.remove('visible');
+          const isLast = node.getAttribute('data-sem').includes('S4');
+          node.setAttribute('r', isLast ? '5.5' : '5');
+        });
+      });
+
+      /* Modal Helpers */
+      function openModal(title, htmlContent) {
+        modalTitle.textContent = title;
+        modalBody.innerHTML = htmlContent;
+        modalBackdrop.classList.add('open');
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.remove('open');
+      }
+
+      modalClose.addEventListener('click', closeModal);
+      modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) closeModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeModal();
+          closePopovers();
+        }
+      });
+
+      /* Modal Content Triggers on Dashboard */
+      document.getElementById('viewFullTimetableBtn').addEventListener('click', () => {
+        openModal('Semester IV — Timetable (RPT II Year)', `
+          <table class="modal-table">
+            <thead>
+              <tr><th>Day</th><th>Subject</th><th>Time</th><th>Room</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Tue (Today)</td><td>Fluid Mechanics</td><td>08:30 – 09:30 AM</td><td>RPT-204</td></tr>
+              <tr><td>Tue (Today)</td><td>Polymer Science</td><td>09:30 – 10:30 AM</td><td>RPT-204</td></tr>
+              <tr><td>Tue (Today)</td><td>Material Testing Lab</td><td>01:30 – 04:30 PM</td><td>RPT Lab – 1</td></tr>
+              <tr><td>Wed</td><td>CAD Lab</td><td>09:30 – 12:30 PM</td><td>CAD Studio</td></tr>
+              <tr><td>Thu</td><td>Thermodynamics</td><td>08:30 – 09:30 AM</td><td>RPT-204</td></tr>
+            </tbody>
+          </table>
+        `);
+      });
+
+      document.getElementById('viewAllNoticesBtn').addEventListener('click', () => {
+        openModal('All Recent Announcements', `
+          <div class="stack-list">
+            <div class="notif-item unread">
+              <div class="notif-item-title">End Sem Exam Timetable Published</div>
+              <div class="notif-item-time">12 Dec 2026 • Semester IV theory exams begin Jan 2027.</div>
+            </div>
+            <div class="notif-item">
+              <div class="notif-item-title">CAD Lab End Sem Schedule</div>
+              <div class="notif-item-time">11 Dec 2026 • Batch A & B practical slots posted by RPT dept.</div>
+            </div>
+            <div class="notif-item">
+              <div class="notif-item-title">Department Symposium – Enroll Now</div>
+              <div class="notif-item-time">10 Dec 2026 • Paper & project registration open until 20 Dec 2026.</div>
+            </div>
+          </div>
+        `);
+      });
+
+      const noticeDetails = {
+        'exam-timetable': {
+          title: 'End Sem Exam Timetable Published',
+          body: '<p>The Semester IV End Semester Theory Examination timetable for <strong>RPT II Year</strong> has been published on <strong>12 Dec 2026</strong>. Next scheduled assessment: <strong>Fluid Mechanics</strong>.</p>'
+        },
+        'cad-lab': {
+          title: 'CAD Lab End Sem Schedule',
+          body: '<p>Practical examination slots for CAD Lab (11 Dec 2026 notice) are scheduled in RPT Lab – 1. Carry your certified lab record.</p>'
+        },
+        'symposium': {
+          title: 'Department Symposium – Enroll Now',
+          body: '<p>Registrations for the RPT Department Annual Technical Symposium are open. Submit team details before 20 Dec 2026.</p>'
+        }
+      };
+
+      document.querySelectorAll('.announcement-row').forEach((row) => {
+        row.addEventListener('click', () => {
+          const item = noticeDetails[row.getAttribute('data-notice-id')];
+          if (item) openModal(item.title, item.body);
+        });
+      });
+
+      /* Quick Actions */
+      document.querySelectorAll('.action-tile').forEach((tile) => {
+        tile.addEventListener('click', () => {
+          const action = tile.getAttribute('data-action');
+          if (action === 'leave') {
+            openModal('Apply Leave', `
+              <form id="leaveForm" class="modal-body">
+                <div class="form-group">
+                  <label for="leaveType">Leave Type</label>
+                  <select id="leaveType" class="form-control">
+                    <option>Medical Leave</option>
+                    <option>On-Duty (OD)</option>
+                    <option>Personal Leave</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="leaveDate">Date</label>
+                  <input id="leaveDate" type="date" class="form-control" value="2026-12-16" required />
+                </div>
+                <div class="form-group">
+                  <label for="leaveReason">Reason</label>
+                  <textarea id="leaveReason" rows="2" class="form-control" placeholder="Enter brief reason..." required></textarea>
+                </div>
+                <button type="submit" class="btn-primary">Submit Leave Request</button>
+              </form>
+            `);
+            document.getElementById('leaveForm').addEventListener('submit', (e) => {
+              e.preventDefault();
+              closeModal();
+              showToast('Leave request submitted for approval');
+            });
+          } else if (action === 'bonafide') {
+            openModal('Request Bonafide Certificate', `
+              <form id="bonafideForm" class="modal-body">
+                <div class="form-group">
+                  <label for="bonafidePurpose">Purpose</label>
+                  <select id="bonafidePurpose" class="form-control">
+                    <option>Education Loan / Bank</option>
+                    <option>Internship / Industrial Training</option>
+                    <option>Passport / Travel Concession</option>
+                  </select>
+                </div>
+                <button type="submit" class="btn-primary">Request Certificate</button>
+              </form>
+            `);
+            document.getElementById('bonafideForm').addEventListener('submit', (e) => {
+              e.preventDefault();
+              closeModal();
+              showToast('Bonafide certificate request logged');
+            });
+          } else if (action === 'results') {
+            openModal('Download Results — Brightlin Benny .M', `
+              <p>Current Cumulative CGPA: <strong>9.04</strong> (+0.02)</p>
+              <table class="modal-table">
+                <thead><tr><th>Semester</th><th>GPA</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td>Semester I (S1)</td><td>8.62</td><td>Published</td></tr>
+                  <tr><td>Semester II (S2)</td><td>9.12</td><td>Published</td></tr>
+                  <tr><td>Semester III (S3)</td><td>9.34</td><td>Published</td></tr>
+                  <tr><td>Semester IV (S4)</td><td>9.64</td><td>In Progress</td></tr>
+                </tbody>
+              </table>
+              <button type="button" class="btn-primary" id="downloadPdfBtn">Download Grade Summary</button>
+            `);
+            document.getElementById('downloadPdfBtn').addEventListener('click', () => {
+              closeModal();
+              showToast('Semester IV grade summary downloaded');
+            });
+          } else if (action === 'notes') {
+            openModal('Access Notes — Semester IV (RPT)', `
+              <div class="stack-list">
+                <div class="notif-item" style="display:flex;justify-content:space-between;align-items:center;">
+                  <div>
+                    <div class="notif-item-title">Fluid Mechanics — Unit I–IV Notes</div>
+                    <div class="notif-item-time">RPT-204 • Updated 14 Dec 2026</div>
+                  </div>
+                  <button class="popover-action" type="button" data-note="Fluid Mechanics">Open</button>
+                </div>
+                <div class="notif-item" style="display:flex;justify-content:space-between;align-items:center;">
+                  <div>
+                    <div class="notif-item-title">Polymer Science — Lecture Slides</div>
+                    <div class="notif-item-time">RPT-204 • Updated 12 Dec 2026</div>
+                  </div>
+                  <button class="popover-action" type="button" data-note="Polymer Science">Open</button>
+                </div>
+                <div class="notif-item" style="display:flex;justify-content:space-between;align-items:center;">
+                  <div>
+                    <div class="notif-item-title">Material Testing Lab Manual</div>
+                    <div class="notif-item-time">RPT Lab – 1 • Practical Guide</div>
+                  </div>
+                  <button class="popover-action" type="button" data-note="Material Testing Lab">Open</button>
+                </div>
+              </div>
+            `);
+            modalBody.querySelectorAll('[data-note]').forEach((btn) => {
+              btn.addEventListener('click', () => {
+                closeModal();
+                showToast(`Opened ${btn.getAttribute('data-note')} notes`);
+              });
+            });
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
